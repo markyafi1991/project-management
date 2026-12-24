@@ -1,0 +1,13 @@
+{
+  "name": "project-tools",
+  "owner": {
+    "name": "markyafi1991"
+  },
+  "plugins": [
+    {
+      "name": "project-management",
+      "source": "./plugins/project-management"
+    }
+  ],
+  "description": "Tools for project setup and provider-independent handoffs."
+}

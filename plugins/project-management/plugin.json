@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "project-management",
+  "version": "0.1.0",
+  "author": {
+    "name": "markyafi1991"
+  },
+  "description": "Start projects, scaffold records, reconcile trackers and transfer work between agents.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Project Management",
+        "shortDescription": "Manage project records and agent handoffs",
+        "longDescription": "Start projects, scaffold records, reconcile trackers and transfer work between agents.",
+        "developerName": "markyafi1991",
+        "category": "Productivity"
+      }
+    }
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "project-tools",
+  "interface": {
+    "displayName": "Project Tools"
+  },
+  "plugins": [
+    {
+      "name": "project-management",
+      "source": {
+        "source": "local",
+        "path": "./plugins/project-management"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
