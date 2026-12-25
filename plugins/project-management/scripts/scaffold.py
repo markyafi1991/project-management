@@ -15,13 +15,27 @@ p.add_argument("--lane", choices=["software", "business"], required=True)
 p.add_argument("--name")
 p.add_argument("--goal")
 p.add_argument("--owner")
-p.add_argument("--kit-only", action="store_true")
+mode = p.add_mutually_exclusive_group()
+mode.add_argument("--kit-only", action="store_true")
+mode.add_argument("--provider-review", action="store_true", help="Include optional provider trials in a new project")
+mode.add_argument("--review-only", action="store_true", help="Add only the trial records to an existing project")
+p.add_argument("--guided", action="store_true", help="Include the temporary setup role and working agreement")
+p.add_argument("--working-style", choices=("hands-on", "delegated", "mixed"),
+               help="Record the owner's chosen setup style with --guided")
 p.add_argument("--write", action="store_true")
 args = p.parse_args()
+if args.guided and (args.kit_only or args.review_only):
+    p.error("--guided applies only to new projects")
+if args.working_style and not args.guided:
+    p.error("--working-style requires --guided")
 dest = args.destination.absolute()
 if ".." in dest.parts or any(x.is_symlink() for x in [dest, *dest.parents]):
     p.error("Use a direct absolute path with no symlinks or parent traversal")
-if args.kit_only:
+files = {}
+if args.review_only:
+    if not dest.is_dir():
+        p.error("Select an existing private project")
+elif args.kit_only:
     if not dest.is_dir():
         p.error("Select an existing project")
     files = {Path("docs/kits") / (args.lane + ".md"):
@@ -44,6 +58,29 @@ else:
     record = render(args.name, "[Project home](../README.md)", tracker + " pending review", args.goal)
     validate(record)
     files[Path("sessions/CURRENT.md")] = record
+if args.guided:
+    role = Path("docs/agent-roles/project-initialization-lead.md")
+    files[role] = (ROOT / "guided" / role.name).read_text(encoding="utf8")
+    style = {
+        None: "Pending. Explain the next step and confirm who will perform it.",
+        "hands-on": "Hands-on. The owner performs each action. Explain why and wait for confirmation.",
+        "delegated": "Delegated. Execute only authorized work and verify the result.",
+        "mixed": "Mixed. Agree who owns each action before proceeding.",
+    }[args.working_style]
+    files[Path("README.md")] += (
+        f"\n## Guided setup\n\nRead the [temporary initialization role]({role.as_posix()}). "
+        "Resume from the first unresolved decision.\n"
+    )
+    files[Path("docs/project-charter.md")] += f"\n## Setup preferences\n\n{style}\n"
+if args.provider_review or args.review_only:
+    source = ROOT / "review"
+    folder = Path("docs/provider-evaluation")
+    if (dest / folder).exists() or (dest / folder).is_symlink():
+        p.error("Existing evaluation records must be reconciled manually")
+    for item in sorted(source.rglob("*.md")):
+        files[folder / item.relative_to(source)] = item.read_text(encoding="utf8")
+    if args.provider_review:
+        files[Path("README.md")] += "\n## Provider selection\n\nStart with the [orientation brief](docs/provider-evaluation/orientation-brief.md).\n"
 for rel in files:
     out = dest / rel
     if out.exists() or out.is_symlink() or any(x.is_symlink() or (x.exists() and not x.is_dir()) for x in out.parents):

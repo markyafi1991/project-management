@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Initialization"
+  short_description: "Guide project setup from intake to handoff"
+  default_prompt: "Use $project-initialization to help me set up this project one step at a time. I want to do the work myself. Start with a read-only review."

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Provider Evaluation"
+  short_description: "Score provider work samples by role"

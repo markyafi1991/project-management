@@ -1,9 +1,9 @@
 {
   "name": "project-management",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "author": {
     "name": "markyafi1991"
   },
-  "description": "Start projects, scaffold records, reconcile trackers and transfer work between agents.",
+  "description": "Guide project initialization, compare providers by role, record appointments, reconcile trackers and transfer work between agents.",
   "license": "MIT"
 }
