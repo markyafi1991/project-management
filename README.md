@@ -45,33 +45,18 @@ For a project already in progress, resume from existing records without scaffold
 | session-handoff | Verify progress and prepare a checkpoint or transfer snapshot |
 | resume-project | Inspect the checkpoint and report unresolved decisions without editing |
 
-## Install from a local checkout
+## Install a fixed copy
 
-Use your existing checkout or clone the published branch once, then run the commands for your agent. Keep the checkout in place for the local marketplace.
+Follow [Plugin snapshots](docs/plugin-snapshots.md) to export and verify v0.3.0,
+install it, identify the loaded copy, upgrade or restore. Keep the verified
+marketplace directory separate from development. Claude Code can read local
+plugins directly from a checkout, and reinstalling in Codex can copy changes
+even when the version stays the same.
 
-~~~sh
-git clone --depth 1 https://github.com/markyafi1991/project-management.git
-cd project-management
-~~~
-
-### Codex
-
-~~~sh
-codex plugin marketplace add "$PWD"
-codex plugin add project-management@project-tools
-~~~
-
-### Claude Code
-
-~~~sh
-claude plugin marketplace add "$PWD"
-claude plugin install project-management@project-tools
-~~~
-
-Open a fresh session in the target workspace. Ask “Use the Project Management plugin
-to start a software project. Preview the structure before writing.” In Claude Code
-you can also invoke /project-management:start-project. If a similarly named skill exists,
-select the plugin namespace explicitly.
+In a fresh session, ask “Use the Project Management plugin to start a software
+project. Preview the structure before writing.” In Claude Code you can also
+invoke /project-management:start-project. Select the plugin namespace explicitly
+if a similarly named skill exists.
 
 ## Try a local preview
 
@@ -120,6 +105,8 @@ Keep each task in one approved tracker. No plugin installation confers project p
 This standalone edition contains generic checklists and omits organization-specific systems.
 
 ## Verify
+
+The snapshot tests require Git history containing commit `433bcdf`.
 
 ~~~sh
 python3 -B -m unittest discover -s tests
