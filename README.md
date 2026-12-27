@@ -1,4 +1,4 @@
-# Project Management · v0.3.0
+# Project Management · v0.3.2
 
 Use **Codex or Claude Code** to start a project, record decisions and hand work to
 a different agent. The next agent can resume from ordinary Markdown files without
@@ -98,7 +98,7 @@ send prompts, score responses automatically or grant permissions.
 
 ## Boundaries
 
-The Python helpers are local. Tracker reconciliation is agent-guided and requires
+The default helpers are local. Tracker reconciliation is agent-guided and requires
 separately configured access. There is no scheduled sync, hosted service or bundled
 credential. Preview changes and verify the audience of connected tools before posting.
 Keep each task in one approved tracker. No plugin installation confers project permissions.
@@ -113,3 +113,14 @@ python3 -B -m unittest discover -s tests
 claude plugin validate plugins/project-management
 claude plugin validate .claude-plugin/marketplace.json
 ~~~
+
+## Require private GitHub for new projects
+
+Run `mkdir -p ~/.config/project-management` then
+`touch ~/.config/project-management/require-private-github` to enable for both
+lanes. Start in an empty private GitHub clone. Git and authenticated gh are
+required. The scaffold queries GitHub and adds a repository marker, ignore
+rules and agent instructions. Commit and push are agent actions under owner
+authority. See the [verification workflow](plugins/project-management/standards/github-workflow.md).
+
+For public projects list the exact GitHub owner/repository on its own line in ~/.config/project-management/public-repositories. Private remains the default. Operational files for public projects stay local in .private/.

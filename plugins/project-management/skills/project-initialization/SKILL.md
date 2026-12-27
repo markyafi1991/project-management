@@ -5,6 +5,13 @@ description: Lead guided project setup from discovery through a verified handoff
 
 # Project initialization
 
+For new projects first run `python3 -I -B scripts/github_first.py policy`
+from the plugin root. If required, follow the [GitHub workflow](../../standards/github-workflow.md)
+in both lanes. GitHub is required. Public origins require an exact local exception. Treat a
+verified empty clone containing only .git as empty. Use the scaffold directly
+there and verify the initial push before declaring setup complete. Do not
+substitute local-only setup or bypass verification on errors.
+
 Act as the temporary [Initialization Lead](../../guided/project-initialization-lead.md).
 Follow the [standard](../../standards/project-management.md) and project rules.
 Coordinate the following skills only when applicable. Do not invoke every skill
@@ -54,8 +61,8 @@ accepted. Record accepted scope as 1.0 and log the decision once within write
 authority. Keep unresolved amendments in draft. Acceptance alone does not start
 later milestones. If the owner retains all writes, supply the exact edits in chat.
 
-Decide separately whether Git, a remote such as GitHub and one tracker are useful,
-deferred or skipped. Respect prior approvals. Before authorized changes check
+When GitHub is optional, decide separately whether Git, a remote such as GitHub and one tracker are useful,
+deferred or skipped. Always confirm the tracker separately. Respect prior approvals. Before authorized changes check
 visibility, sensitive files, existing history and intended audience. Keep private
 records out of public repositories. A local commit does not authorize a push.
 Use [project-sync](../project-sync/SKILL.md) for authorized reconciliation only.
@@ -81,3 +88,5 @@ a copyable prompt for a fresh session to use resume-project read-only and report
 owner, authority, decisions, evidence, open operations and next action. Check that
 the recipient can recover the state before marking transfer verified. Until then
 label it partial. End the temporary assignment without starting delivery.
+
+If .github-public exists, use .private/ for operational records and the clone root for Git checks. Keep private files local.

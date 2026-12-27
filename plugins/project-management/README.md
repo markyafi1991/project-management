@@ -2,7 +2,7 @@
 
 Run ten project workflows from Codex or Claude Code. Start with start-project for intake and project-scaffold for an empty private workspace. Use project-kit for a delivery checklist and project-sync for an evidence-based tracker review. Use session-handoff before a switch and resume-project to recover context in a fresh session.
 
-Python 3.10 or newer runs the local helpers without third-party libraries. Git is optional for repository checks. External reconciliation uses separately authorized host connectors. No background services, credentials or automatic posting are included. See standards/project-management.md for operating rules.
+Python 3.10 or newer runs the local helpers without third-party libraries. Git is required in private GitHub mode. External reconciliation uses separately authorized host connectors. No background services, credentials or automatic posting are included. See standards/project-management.md for operating rules.
 
 For Claude Code, use the marketplace command below.
 
@@ -56,3 +56,14 @@ send prompts, score responses automatically or grant permissions.
    each role. Keep unavailable runs, ties and evidence gaps visible.
 3. Use provider-appointment to capture the owner's decision, limits and review date.
    Reassess the appointment against actual work at the agreed milestone.
+
+## Require private GitHub for new projects
+
+Run `mkdir -p ~/.config/project-management` then
+`touch ~/.config/project-management/require-private-github` to enable for both
+lanes. Start in an empty private GitHub clone. Git and authenticated gh are
+required. The scaffold queries GitHub and adds a repository marker, ignore
+rules and agent instructions. Commit and push are agent actions under owner
+authority. See the [verification workflow](standards/github-workflow.md).
+
+For public projects list the exact GitHub owner/repository on its own line in ~/.config/project-management/public-repositories. Private remains the default. Operational files for public projects stay local in .private/.

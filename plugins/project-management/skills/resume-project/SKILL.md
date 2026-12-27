@@ -5,6 +5,9 @@ description: Reconstruct project state read-only from a project home, checkpoint
 
 # Resume project · continuity pilot 0.1
 
+For projects with .github-first, follow the [GitHub workflow](../../standards/github-workflow.md).
+Run its live verify check and report pending sync on any failure. Resume stays read-only.
+
 Start with the owner's project link, named folder or approved handoff. Resolve ambiguity
 before inspecting anything unrelated. Stay within the recipient's permissions and the
 project's own rules. Reconstruct state without the previous chat or provider-specific tools.
@@ -72,3 +75,5 @@ Cite paths or stable links. Say “completion unverified” when evidence is mis
 If blocked, propose the smallest resolving check. Preserve edits and active operations.
 Wait for owner direction before making changes. Never claim ownership, retry an operation,
 run a build, commit, push or update the tracker as part of this check.
+
+If .github-public exists, use .private/ for operational records and the clone root for Git checks. Keep private files local.

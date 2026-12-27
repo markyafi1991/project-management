@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -12,12 +13,13 @@ class ScaffoldTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        self.env = dict(os.environ, HOME=tmp.name)
         self.dest = Path(tmp.name).resolve() / 'Synthetic project'
 
     def run_cli(self, *options, lane='software', expected=0):
         result = subprocess.run([sys.executable, '-I', '-B', str(ROOT/'scripts/scaffold.py'),
                                  str(self.dest), '--name', 'Demo', '--goal', 'Verify a handoff',
-                                 '--owner', 'Example', '--lane', lane, *options], capture_output=True)
+                                 '--owner', 'Example', '--lane', lane, *options], capture_output=True, env=self.env)
         self.assertEqual(result.returncode, expected, result.stderr)
 
     def test_preview_create_and_resume(self):

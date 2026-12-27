@@ -5,6 +5,8 @@ import sys
 from string import Template
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import github_first
 START = ROOT / "skills/start-project"
 sys.path.insert(0, str(START / "scripts"))
 from project_checkpoint import render, validate
@@ -31,7 +33,10 @@ if args.working_style and not args.guided:
 dest = args.destination.absolute()
 if ".." in dest.parts or any(x.is_symlink() for x in [dest, *dest.parents]):
     p.error("Use a direct absolute path with no symlinks or parent traversal")
+public = False
 files = {}
+if (args.review_only or args.kit_only) and (dest / ".github-public").exists():
+    p.error("Run this helper in the local .private project home.")
 if args.review_only:
     if not dest.is_dir():
         p.error("Select an existing private project")
@@ -41,7 +46,16 @@ elif args.kit_only:
     files = {Path("docs/kits") / (args.lane + ".md"):
              (ROOT / "kits" / args.lane / "checklist.md").read_text(encoding="utf8")}
 else:
-    if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
+    repo = None
+    try:
+        if github_first.required():
+            repo, public = github_first.inspect(dest, "setup")
+            print(f"Verified GitHub origin {repo}. Initial push required after review.")
+    except (ValueError, OSError) as exc:
+        p.error(str(exc))
+    if dest.exists() and (not dest.is_dir() or any(
+            not (repo and x.name == ".git" and x.is_dir() and not x.is_symlink())
+            for x in dest.iterdir())):
         p.error("Use a new or empty private project folder")
     values = dict(project=args.name, goal=args.goal, owner=args.owner, lane=args.lane)
     if any(not v or not v.strip() or len(v.splitlines()) != 1 or "|" in v for v in values.values()):
@@ -58,6 +72,10 @@ else:
     record = render(args.name, "[Project home](../README.md)", tracker + " pending review", args.goal)
     validate(record)
     files[Path("sessions/CURRENT.md")] = record
+    if repo:
+        files[Path(".github-first")] = repo + "\n"
+        files[Path(".gitignore")] = (ROOT / "standards/github.ignore").read_text()
+        files[Path("AGENTS.md")] += (ROOT / "standards/github-first.md").read_text()
 if args.guided:
     role = Path("docs/agent-roles/project-initialization-lead.md")
     files[role] = (ROOT / "guided" / role.name).read_text(encoding="utf8")
@@ -81,6 +99,23 @@ if args.provider_review or args.review_only:
         files[folder / item.relative_to(source)] = item.read_text(encoding="utf8")
     if args.provider_review:
         files[Path("README.md")] += "\n## Provider selection\n\nStart with the [orientation brief](docs/provider-evaluation/orientation-brief.md).\n"
+if public:
+    # Keep all intake data, including the name and goal, outside the public files.
+    ignore = files.pop(Path(".gitignore"))
+    marker = files.pop(Path(".github-first"))
+    files[Path("AGENTS.md")] = (ROOT / "templates/AGENTS.md").read_text() + (
+        "\nPublic origin. Keep this entire local project home outside version control.\n"
+    )
+    files = {Path(".private") / key: value for key, value in files.items()}
+    files[Path(".gitignore")] = ignore + "\n/.private/\n/AGENTS.md\n/CLAUDE.md\n/sessions/\n/docs/provider-evaluation/\n"
+    files[Path(".github-first")] = marker
+    files[Path(".github-public")] = "Public repository. Keep operational records local under .private/.\n"
+    files[Path("AGENTS.md")] = (
+        "Read .private/AGENTS.md and .private/sessions/CURRENT.md locally. "
+        "Only publish reviewed public deliverables within approved scope. "
+        "Run github_first.py identity at the clone root before pushing and verify after. "
+        "Never force-add ignored records or push private history.\n"
+    )
 for rel in files:
     out = dest / rel
     if out.exists() or out.is_symlink() or any(x.is_symlink() or (x.exists() and not x.is_dir()) for x in out.parents):
