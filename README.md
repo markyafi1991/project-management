@@ -1,4 +1,4 @@
-# Project Management · v0.3.3
+# Project Management · v0.3.4
 
 Use **Codex or Claude Code** to start a project, record decisions and hand work to
 a different agent. The next agent can resume from ordinary Markdown files without
@@ -124,3 +124,7 @@ rules and agent instructions. Commit and push are agent actions under owner
 authority. See the [verification workflow](plugins/project-management/standards/github-workflow.md).
 
 For public projects list the exact GitHub owner/repository on its own line in ~/.config/project-management/public-repositories. Private remains the default. Operational files for public projects stay local in .private/.
+
+## Before choosing an architecture
+
+Software intake includes a [reuse review](plugins/project-management/standards/reuse-review.md). Compare existing projects, libraries and design references against a custom build. The software plan records the evidence and proposed test.

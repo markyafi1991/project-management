@@ -64,6 +64,16 @@ else:
     files = {f.relative_to(templates): Template(f.read_text(encoding="utf8")).substitute(values)
              for f in templates.rglob("*.md")}
     files[Path("docs/project-management.md")] = (ROOT / "standards/project-management.md").read_text()
+    if args.lane == "software":
+        files[Path("docs/project-plan.md")] += "\n## Reuse review before architecture\n\n" + (
+            ROOT / "standards/reuse-review.md"
+        ).read_text(encoding="utf8").split("\n", 1)[1].lstrip() + (
+            "\n### Findings · Pending\n\nSearch date, terms, existing assets and constraints — pending\n\n"
+            "| Candidate and revision | Fit and gaps | License and upkeep | Data access and exit cost | Decision |\n"
+            "| --- | --- | --- | --- | --- |\n"
+            "| Custom build | Pending | Pending | Pending | Pending |\n\n"
+            "Recommendation, smallest synthetic test and remaining checks — pending\n"
+        )
     procedure = (START / "references/continuity.md").read_text()
     procedure = procedure.split("## Local helper")[0] + "## Transfer" + procedure.split("## Transfer")[1]
     files[Path("docs/continuity.md")] = procedure.replace("../assets/CURRENT.md", "../sessions/CURRENT.md").replace("../assets/HANDOFF.md", "handoff-template.md")

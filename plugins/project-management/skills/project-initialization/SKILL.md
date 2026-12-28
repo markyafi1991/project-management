@@ -33,6 +33,8 @@ purpose. Default to a guided walkthrough. When the owner wants to do the work,
 give one action, an expected result and a stop point. Do not perform it for them.
 When delegated, work within agreed limits and verify before reporting progress.
 
+Before architecture selection, complete the [reuse review](../../standards/reuse-review.md) once for software scope. Carry the findings into the draft plan after authorized setup.
+
 ## 2. Preview and establish the private home
 
 Describe the proposed architecture and how existing material stays safe. For an

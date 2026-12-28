@@ -50,6 +50,19 @@ class ScaffoldTests(unittest.TestCase):
         self.run_cli('--kit-only', '--write', expected=2)
         self.assertFalse((self.dest.parent/'kits').exists())
 
+    def test_reuse_review_in_software_plan(self):
+        self.run_cli('--guided', '--provider-review', '--write')
+        plan = (self.dest/'docs/project-plan.md').read_text()
+        self.assertEqual(plan.count('## Reuse review before architecture'), 1)
+        for item in ('Search GitHub', 'License and upkeep', 'Custom build', 'synthetic test'):
+            self.assertIn(item, plan)
+        for skill in ('start-project', 'project-initialization'):
+            self.assertIn('../../standards/reuse-review.md', (ROOT/'skills'/skill/'SKILL.md').read_text())
+
+    def test_business_plan_stays_lightweight(self):
+        self.run_cli('--write', lane='business')
+        self.assertNotIn('Search GitHub', (self.dest/'docs/project-plan.md').read_text())
+
     def test_provider_review_is_opt_in(self):
         self.run_cli('--write')
         self.assertFalse((self.dest/'docs/provider-evaluation').exists())
