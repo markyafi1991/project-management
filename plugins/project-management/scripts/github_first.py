@@ -35,6 +35,22 @@ def public_allowed(repo):
         return False
 
 
+def has_project_refs(git):
+    """T3 can checkpoint an unborn branch before the first project file exists."""
+    refs = git("for-each-ref", "--format=%(refname) %(objecttype)|%(tree)|%(parent)|%(symref)")
+    if not refs:
+        return False
+    # Use the repository's object format. run() supplies an empty stdin, without -w.
+    empty_tree = git("hash-object", "-t", "tree", "--stdin")
+    for line in refs.splitlines():
+        name, _, metadata = line.partition(" ")
+        if not re.fullmatch(r"refs/t3/orchestration-v2/checkpoints/[A-Za-z0-9_-]+/ordinal/[0-9]+", name):
+            return True
+        if metadata != f"commit|{empty_tree}||":
+            return True
+    return False
+
+
 def inspect(root, mode):
     root = root.resolve()
     def git(*args):
@@ -69,7 +85,7 @@ def inspect(root, mode):
         if marker.exists() and not (root / ".github-public").is_file():
             raise ValueError("Do not expose private project history. Use a fresh public clone.")
         restricted = (".private", "sessions", "AGENTS.md", "CLAUDE.md", "docs/provider-evaluation")
-        if git("ls-files", "--", *restricted) or (git("for-each-ref") and
+        if git("ls-files", "--", *restricted) or (has_project_refs(git) and
                 git("log", "-1", "--format=%H", "HEAD", "--", *restricted)):
             raise ValueError("Private records in the public index or history. Stop before pushing.")
     if mode == "identity":
@@ -77,7 +93,7 @@ def inspect(root, mode):
     if git("status", "--porcelain", "--untracked-files=all"):
         raise ValueError("Local changes present. Review before claiming sync.")
     if mode == "setup":
-        if git("for-each-ref") or api("/branches") != []:
+        if has_project_refs(git) or api("/branches") != []:
             raise ValueError("Expected an empty clone and no remote branches. Resume existing work.")
         return repo, public
     head = git("rev-parse", "--verify", "HEAD")

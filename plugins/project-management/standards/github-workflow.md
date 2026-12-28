@@ -1,5 +1,13 @@
 # GitHub from the first commit
 
+## Empty clones in T3 Code
+
+T3 can create local checkpoints before the first commit. For the empty-clone
+check, only direct refs under `refs/t3/orchestration-v2/checkpoints/<thread>/ordinal/<number>`
+that point to parentless commits with an empty tree are exempt. Preserve them.
+Other refs, existing files and remote branches still block setup. Checkpoints
+never count as a published commit.
+
 ## Public exceptions
 
 An exact owner/repository line in ~/.config/project-management/public-repositories

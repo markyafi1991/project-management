@@ -1,4 +1,4 @@
-# Project Management · v0.3.2
+# Project Management · v0.3.3
 
 Use **Codex or Claude Code** to start a project, record decisions and hand work to
 a different agent. The next agent can resume from ordinary Markdown files without

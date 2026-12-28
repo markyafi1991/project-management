@@ -88,6 +88,91 @@ esac
         self.git("add", "-f", ".private/sessions/CURRENT.md")
         self.check("identity", ok=False)
 
+    def checkpoint(self, ordinal=0, parent=None):
+        tree = self.git("write-tree")
+        args = ["-p", parent] if parent else []
+        commit = self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
+                          "commit-tree", tree, *args, "-m", f"checkpoint {ordinal}")
+        ref = f"refs/t3/orchestration-v2/checkpoints/test_thread-1/ordinal/{ordinal}"
+        self.git("update-ref", ref, commit)
+        return commit
+
+    def test_empty_t3_checkpoints(self):
+        self.clone()
+        self.checkpoint()
+        self.checkpoint(1)
+        refs = self.git("for-each-ref")
+        self.scaffold()  # private origin
+        self.env.update(VIS="public", PRIVATE="false")
+        self.scaffold(ok=False)  # no exception
+        (self.home / ".config/project-management/public-repositories").write_text("demo/sample\n")
+        self.assertIn("public origin", self.check("identity"))
+        self.check("setup")
+        self.check("verify", ok=False)  # no published commit
+        self.scaffold("--guided", "--provider-review")
+        self.assertEqual(list(self.project.iterdir()), [self.project / ".git"])
+        self.assertEqual(self.git("for-each-ref"), refs)
+        self.env["BRANCHES"] = '[{"name":"main"}]'
+        self.scaffold(ok=False)
+        del self.env["BRANCHES"]
+        (self.project / "existing").touch()
+        self.scaffold(ok=False)
+
+    def test_t3_nonempty_tree(self):
+        self.clone()
+        self.checkpoint()
+        path = self.project / "existing"
+        path.touch()
+        self.git("add", "existing")
+        self.checkpoint(1)
+        self.git("rm", "-f", "existing")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.scaffold("--write", ok=False)
+        self.assertFalse((self.project / "README.md").exists())
+
+    def test_t3_parented_empty_commit(self):
+        self.clone()
+        self.checkpoint(1, parent=self.checkpoint())
+        self.check("setup", ok=False)
+
+    def test_t3_symbolic_checkpoint(self):
+        self.clone()
+        self.checkpoint()
+        prefix = "refs/t3/orchestration-v2/checkpoints/test_thread-1/ordinal/"
+        self.git("symbolic-ref", prefix + "1", prefix + "0")
+        self.check("setup", ok=False)
+
+    def test_t3_public_history_still_checked(self):
+        self.clone()
+        self.checkpoint()
+        self.env.update(VIS="public", PRIVATE="false")
+        (self.home / ".config/project-management/public-repositories").write_text("demo/sample\n")
+        self.scaffold("--guided", "--write")
+        self.git("add", ".")
+        commit = ("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m")
+        self.git(*commit, "initial")
+        self.env["SHA"] = self.git("rev-parse", "HEAD")
+        self.check()
+        self.git("add", "-f", ".private/sessions/CURRENT.md")
+        self.git(*commit, "private record")
+        self.git("rm", "--cached", ".private/sessions/CURRENT.md")
+        self.git(*commit, "remove from index")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.check("identity", ok=False)
+
+    def test_t3_other_refs(self):
+        self.clone()
+        commit = self.checkpoint()
+        for ref in ("refs/heads/main", "refs/tags/empty", "refs/t3/other",
+                    "refs/t3/orchestration-v2/checkpoints/test/ordinal/not-a-number"):
+            with self.subTest(ref=ref):
+                self.git("update-ref", ref, commit)
+                self.check("setup", ok=False)
+                self.git("update-ref", "-d", ref)
+        self.git("update-ref", "refs/t3/orchestration-v2/checkpoints/test/ordinal/2",
+                 self.git("write-tree"))
+        self.check("setup", ok=False)
+
     def test_refusals(self):
         self.clone()
         self.env["VIS"] = "public"
